@@ -67,3 +67,39 @@
 .login-card p:hover {
     color: white;
 }
+
+/* ================= RESPONSIVE FIX ONLY ================= */
+
+/* Tablet */
+@media (max-width: 768px) {
+
+    .login-card {
+        width: 280px; /* slightly smaller */
+        padding: 25px;
+    }
+
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+
+    .login-container {
+        padding: 10px; /* prevent edge cut */
+    }
+
+    .login-card {
+        width: 100%;          /* full width */
+        max-width: 320px;     /* keep same look */
+        padding: 20px;
+    }
+
+    .login-card input,
+    .login-card button {
+        font-size: 14px;
+    }
+
+    .login-card h2 {
+        font-size: 18px;
+    }
+
+}
