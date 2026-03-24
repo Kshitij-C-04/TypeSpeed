@@ -5,6 +5,11 @@ html, body, #root {
   font-family: "JetBrains Mono", monospace;
 }
 
+/* 🔥 ONLY FIX ADDED (DO NOT REMOVE) */
+body {
+  overflow-x: hidden;
+}
+
 /* ===== APP ===== */
 .app {
   min-height: 100vh;
@@ -17,7 +22,7 @@ html, body, #root {
   max-width: 1300px;
   width: 100%;
   margin: 0 auto;
-  padding: 40px 30px;
+  padding: 20px;
 
   display: flex;
   flex-direction: column;
@@ -139,14 +144,14 @@ html, body, #root {
 /* BASE BUTTON */
 .controls button {
   padding: 8px 18px;
-  border-radius: 20px; /* 🔥 pill shape */
+  border-radius: 20px;
   border: 1px solid #444;
   background: transparent;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
-/* ================= DARK THEME ================= */
+/* DARK */
 .app.dark .controls button {
   color: #c9d1d9;
   border-color: #444;
@@ -161,10 +166,9 @@ html, body, #root {
   background: #7aa2f7;
   color: white;
   border-color: #7aa2f7;
-  box-shadow: 0 0 8px rgba(122,162,247,0.5);
 }
 
-/* ================= LIGHT THEME ================= */
+/* LIGHT */
 .app.light .controls button {
   color: #222;
   border-color: #ccc;
@@ -173,35 +177,27 @@ html, body, #root {
 
 .app.light .controls button:hover {
   background: #eaeaea;
-  border-color: #222;
 }
 
 .app.light .controls button.active {
   background: #222;
   color: white;
-  border-color: #222;
 }
 
-/* ================= NEON THEME ================= */
+/* NEON */
 .app.neon .controls button {
   color: #00ff9f;
   border-color: #00ff9f;
 }
 
-.app.neon .controls button:hover {
-  background: rgba(0,255,159,0.1);
-}
-
 .app.neon .controls button.active {
   background: #00ff9f;
   color: black;
-  border-color: #00ff9f;
-  box-shadow: 0 0 10px #00ff9f;
 }
 
-/* ===== TEXT AREA (FULL WIDTH FEEL) ===== */
+/* ===== TEXT AREA ===== */
 .text-container {
-  width: 95%;              /* 🔥 main fix */
+  width: 95%;
   max-width: 1200px;
   margin: 40px auto 0;
 
@@ -212,14 +208,10 @@ html, body, #root {
   text-align: left;
 }
 
-.text-display {
-  width: 100%;
-}
-
 /* ===== CHAR STATES ===== */
 .char { color: #7a7a7a; opacity: 0.6; }
-.correct { color: #a6e3a1; opacity: 1; }
-.incorrect { color: #f7768e; opacity: 1; }
+.correct { color: #a6e3a1; }
+.incorrect { color: #f7768e; }
 
 /* ===== CURSOR ===== */
 .current {
@@ -245,13 +237,62 @@ html, body, #root {
   margin-top: 30px;
 }
 
-.stats h2 {
-  font-size: 14px;
-  color: #7aa2f7;
+/* ===== LEADERBOARD ===== */
+.leaderboard {
+  margin-top: 50px;
+  width: 100%;
+  max-width: 600px;
 }
 
-.stats p {
-  font-size: 28px;
+/* ===== RESPONSIVE (UNCHANGED) ===== */
+@media (max-width: 768px) {
+  .container { padding: 15px; }
+
+  .navbar {
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .right-section {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .stats {
+    flex-direction: column;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .text-container {
+    font-size: 20px;
+    line-height: 32px;
+  }
+}
+
+@media (max-width: 480px) {
+  .text-container {
+    font-size: 16px;
+    line-height: 26px;
+  }
+
+  .controls {
+    flex-wrap: wrap;
+  }
+
+  .controls button {
+    flex: 1;
+    min-width: 80px;
+  }
+
+  .leaderboard {
+    overflow-x: auto;
+  }
+
+  .leaderboard table {
+    min-width: 400px;
+  }
 }
 
 /* ===== LEADERBOARD ===== */
@@ -262,23 +303,26 @@ html, body, #root {
   text-align: center;
 }
 
+/* TABLE */
 .leaderboard table {
   width: 100%;
   border-collapse: collapse;
 }
 
+/* HEADER */
 .leaderboard th {
   font-size: 12px;
   opacity: 0.6;
   padding-bottom: 10px;
 }
 
+/* ROWS */
 .leaderboard td {
   padding: 8px 0;
   border-bottom: 1px solid #333;
 }
 
-/* ===== LEADERBOARD FILTER BUTTONS 🔥 */
+/* ===== LEADERBOARD FILTER BUTTONS ===== */
 .leaderboard-controls {
   display: flex;
   justify-content: center;
@@ -290,32 +334,12 @@ html, body, #root {
   padding: 5px 12px;
   border-radius: 6px;
   border: 1px solid #444;
+  background: transparent;
+  color: inherit;
 }
 
 .leaderboard-controls button.active {
   background: #7aa2f7;
   color: white;
   border-color: #7aa2f7;
-}
-
-/* ===== NEON EFFECT ===== */
-.app.neon .correct {
-  text-shadow: 0 0 8px #00ff9f;
-}
-
-.app.neon .current {
-  border-left: 2px solid #00ff9f;
-}
-
-.restart {
-  margin-top: 20px;
-  padding: 8px 18px;
-  border-radius: 8px;
-  border: 1px solid #444;
-  cursor: pointer;
-}
-
-.restart:hover {
-  border-color: #7aa2f7;
-  color: #7aa2f7;
 }
