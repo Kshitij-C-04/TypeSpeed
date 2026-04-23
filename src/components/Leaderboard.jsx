@@ -1,18 +1,15 @@
 import { useEffect, useState } from "react";
 import { getLeaderboard } from "../services/leaderboardService";
 
-const Leaderboard = () => {
+const Leaderboard = ({ difficulty }) => {
 
     const [scores, setScores] = useState([]);
-    const [difficulty, setDifficulty] = useState("medium");
 
-    // 🔥 Fetch based on difficulty
     useEffect(() => {
 
         const fetchScores = async () => {
             const data = await getLeaderboard(difficulty);
 
-            // ✅ Clean invalid entries
             const clean = data.filter(
                 item => item.user && item.wpm && item.accuracy
             );
@@ -28,33 +25,7 @@ const Leaderboard = () => {
 
         <div className="leaderboard">
 
-            <h2>Leaderboard</h2>
-
-            {/* 🔥 DIFFICULTY FILTER */}
-            <div className="leaderboard-controls">
-
-                <button
-                    className={difficulty === "easy" ? "active" : ""}
-                    onClick={() => setDifficulty("easy")}
-                >
-                    Easy
-                </button>
-
-                <button
-                    className={difficulty === "medium" ? "active" : ""}
-                    onClick={() => setDifficulty("medium")}
-                >
-                    Medium
-                </button>
-
-                <button
-                    className={difficulty === "hard" ? "active" : ""}
-                    onClick={() => setDifficulty("hard")}
-                >
-                    Hard
-                </button>
-
-            </div>
+            <h2>Leaderboard ({difficulty})</h2>
 
             {scores.length === 0 ? (
                 <p>No scores yet</p>

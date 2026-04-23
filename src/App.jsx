@@ -14,13 +14,15 @@ function App() {
     const [user, setUser] = useState(null);
     const [themeOpen, setThemeOpen] = useState(false);
 
-    const themeRef = useRef(null); // 🔥 for outside click
+    // 🔥 NEW (difficulty state)
+    const [difficulty, setDifficulty] = useState("medium");
+
+    const themeRef = useRef(null);
 
     const addResult = (score) => {
         setHistory(prev => [...prev, score]);
     };
 
-    // ✅ Check login
     useEffect(() => {
         const checkUser = async () => {
             const current = await getCurrentUser();
@@ -29,7 +31,6 @@ function App() {
         checkUser();
     }, []);
 
-    // ✅ Close dropdown on outside click
     useEffect(() => {
         const handleClickOutside = (e) => {
             if (themeRef.current && !themeRef.current.contains(e.target)) {
@@ -46,14 +47,14 @@ function App() {
     return (
         <div className={`app ${theme}`}>
 
-            {/* 🔥 NAVBAR */}
+            {/* NAVBAR */}
             <div className="navbar">
                 <div className="logo">TypeSpeed</div>
 
                 {user && (
                     <div className="right-section">
                         <span>Welcome {user.name} !!</span>
-                        {/* THEME DROPDOWN */}
+
                         <div className="theme-menu" ref={themeRef}>
                             <button
                                 className="theme-btn"
@@ -66,40 +67,23 @@ function App() {
                                 <div className="dropdown">
                                     <button
                                         className={theme === "dark" ? "active" : ""}
-                                        onClick={() => {
-                                            setTheme("dark");
-                                            setThemeOpen(false);
-                                        }}
-                                    >
-                                        Dark
-                                    </button>
+                                        onClick={() => { setTheme("dark"); setThemeOpen(false); }}
+                                    >Dark</button>
 
                                     <button
                                         className={theme === "light" ? "active" : ""}
-                                        onClick={() => {
-                                            setTheme("light");
-                                            setThemeOpen(false);
-                                        }}
-                                    >
-                                        Light
-                                    </button>
+                                        onClick={() => { setTheme("light"); setThemeOpen(false); }}
+                                    >Light</button>
 
                                     <button
                                         className={theme === "neon" ? "active" : ""}
-                                        onClick={() => {
-                                            setTheme("neon");
-                                            setThemeOpen(false);
-                                        }}
-                                    >
-                                        Neon
-                                    </button>
+                                        onClick={() => { setTheme("neon"); setThemeOpen(false); }}
+                                    >Neon</button>
                                 </div>
                             )}
                         </div>
 
-                        {/* USER + LOGOUT */}
                         <div className="user-bar">
-
                             <button
                                 onClick={async () => {
                                     await logout();
@@ -109,12 +93,11 @@ function App() {
                                 Logout
                             </button>
                         </div>
-
                     </div>
                 )}
             </div>
 
-            {/* MAIN CONTENT */}
+            {/* MAIN */}
             <div className="container">
 
                 {!user ? (
@@ -134,7 +117,10 @@ function App() {
                             </div>
                         </div>
 
+                        {/* 🔥 FIXED TypingBox */}
                         <TypingBox
+                            difficulty={difficulty}
+                            setDifficulty={setDifficulty}
                             setWpm={setWpm}
                             setAccuracy={setAccuracy}
                             addResult={addResult}
@@ -142,7 +128,9 @@ function App() {
                         />
 
                         <Graph history={history} />
-                        <Leaderboard />
+
+                        {/* 🔥 FIXED Leaderboard */}
+                        <Leaderboard difficulty={difficulty} />
                     </>
                 )}
             </div>

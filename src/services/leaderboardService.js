@@ -6,45 +6,41 @@ const DATABASE_ID = import.meta.env.VITE_APPWRITE_DATABASE_ID || "";
 const COLLECTION_ID = import.meta.env.VITE_APPWRITE_COLLECTION_ID || "";
 
 /* =====================================================
-   ✅ ADD / UPDATE SCORE (PER USER + DIFFICULTY)
+   ✅ ADD / UPDATE SCORE
 ===================================================== */
 export const addScore = async (user, wpm, accuracy, difficulty) => {
     if (!user || !wpm || !accuracy || !difficulty) return;
 
     try {
-        // 🔍 Check if user already has score for THIS difficulty
+        const diff = difficulty.toLowerCase(); // 🔥 normalize
+
         const res = await databases.listDocuments(
             DATABASE_ID,
             COLLECTION_ID,
             [
                 Query.equal("user", user),
-                Query.equal("difficulty", difficulty) // 🔥 key change
+                Query.equal("difficulty", diff)
             ]
         );
 
         if (res.documents.length > 0) {
             const existing = res.documents[0];
 
-            // ✅ Update only if better WPM
             if (wpm > existing.wpm) {
                 await databases.updateDocument(
                     DATABASE_ID,
                     COLLECTION_ID,
                     existing.$id,
-                    { user, wpm, accuracy, difficulty }
+                    { user, wpm, accuracy, difficulty: diff }
                 );
                 console.log("🔄 Score updated");
-            } else {
-                console.log("⏭️ Lower score ignored");
             }
-
         } else {
-            // ✅ Create new entry
             await databases.createDocument(
                 DATABASE_ID,
                 COLLECTION_ID,
                 ID.unique(),
-                { user, wpm, accuracy, difficulty } // 🔥 include difficulty
+                { user, wpm, accuracy, difficulty: diff }
             );
             console.log("✅ New score added");
         }
@@ -56,20 +52,25 @@ export const addScore = async (user, wpm, accuracy, difficulty) => {
 
 
 /* =====================================================
-   ✅ GET LEADERBOARD (FILTER BY DIFFICULTY)
+   ✅ GET LEADERBOARD
 ===================================================== */
 export const getLeaderboard = async (difficulty = "medium") => {
     try {
+        const diff = difficulty.toLowerCase(); // 🔥 normalize
+
+        console.log("🔥 Fetching difficulty:", diff);
+
         const res = await databases.listDocuments(
             DATABASE_ID,
             COLLECTION_ID,
             [
-                Query.equal("difficulty", difficulty), // 🔥 filter
+                Query.equal("difficulty", diff),
                 Query.orderDesc("wpm"),
-                Query.orderDesc("accuracy"),
                 Query.limit(10)
             ]
         );
+
+        console.log("📊 Leaderboard data:", res.documents);
 
         return res.documents;
 

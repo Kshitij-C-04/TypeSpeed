@@ -1,17 +1,21 @@
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef } from "react";
 import { generateWords } from "../data/textSamples";
 import calculateWPM from "../utils/calculateWPM";
 import calculateAccuracy from "../utils/calculateAccuracy";
 import { addScore } from "../services/leaderboardService";
 
-const TypingBox = ({ setWpm, setAccuracy, addResult, user }) => {
+const TypingBox = ({
+                       difficulty = "medium",
+                       setDifficulty = () => {},
+                       setWpm = () => {},
+                       setAccuracy = () => {},
+                       addResult = () => {},
+                       user
+                   }) => {
 
-    const [difficulty, setDifficulty] = useState("medium");
     const WORD_COUNT = 30;
 
-    const getRandomText = () => generateWords(WORD_COUNT, difficulty);
-
-    const [text, setText] = useState(() => getRandomText());
+    const [text, setText] = useState("");
     const [input, setInput] = useState("");
     const [time, setTime] = useState(60);
     const [started, setStarted] = useState(false);
@@ -20,25 +24,28 @@ const TypingBox = ({ setWpm, setAccuracy, addResult, user }) => {
     const inputRef = useRef(null);
     const wpmRef = useRef(0);
 
-    const restartTest = useCallback(() => {
-        setText(getRandomText());
+    // 🔥 CENTRAL RESTART FUNCTION
+    const restartTest = () => {
+        const newText = generateWords(WORD_COUNT, difficulty);
+
+        setText(newText);
         setInput("");
         setTime(60);
         setStarted(false);
         setFinished(false);
+
         setWpm(0);
         setAccuracy(0);
-        inputRef.current.focus();
-    }, [difficulty]);
 
+        inputRef.current?.focus();
+    };
+
+    // ✅ INITIAL + DIFFICULTY CHANGE
     useEffect(() => {
         restartTest();
     }, [difficulty]);
 
-    useEffect(() => {
-        inputRef.current.focus();
-    }, []);
-
+    // ⏱ TIMER
     useEffect(() => {
         let timer;
         if (started && time > 0 && !finished) {
@@ -47,6 +54,7 @@ const TypingBox = ({ setWpm, setAccuracy, addResult, user }) => {
         return () => clearInterval(timer);
     }, [started, time, finished]);
 
+    // 🏁 FINISH
     useEffect(() => {
         if (time !== 0 || !started || finished) return;
 
@@ -54,11 +62,49 @@ const TypingBox = ({ setWpm, setAccuracy, addResult, user }) => {
         const finalAccuracy = calculateAccuracy(input, text);
 
         addResult(finalWpm);
+        addScore(user || "Guest", finalWpm, finalAccuracy, difficulty);
 
-        addScore(user || "Guest", finalWpm, finalAccuracy , difficulty);
         setFinished(true);
-
     }, [time]);
+
+    // 🔥 TAB + ENTER SHORTCUT (FIXED)
+    useEffect(() => {
+        let tabPressed = false;
+        let comboTriggered = false;
+
+        const handleKeyDown = (e) => {
+
+            // 🔒 prevent repeat spam
+            if (e.repeat) return;
+
+            if (e.key === "Tab") {
+                e.preventDefault();
+                tabPressed = true;
+                comboTriggered = false;
+            }
+
+            if (tabPressed && e.key === "Enter" && !comboTriggered) {
+                e.preventDefault();
+                restartTest();
+                comboTriggered = true;
+            }
+        };
+
+        const handleKeyUp = (e) => {
+            if (e.key === "Tab") {
+                tabPressed = false;
+                comboTriggered = false;
+            }
+        };
+
+        window.addEventListener("keydown", handleKeyDown);
+        window.addEventListener("keyup", handleKeyUp);
+
+        return () => {
+            window.removeEventListener("keydown", handleKeyDown);
+            window.removeEventListener("keyup", handleKeyUp);
+        };
+    }, [difficulty]);
 
     const handleChange = (e) => {
         if (finished) return;
@@ -101,9 +147,9 @@ const TypingBox = ({ setWpm, setAccuracy, addResult, user }) => {
         });
 
     return (
-        <div className="text-container" onClick={() => inputRef.current.focus()}>
+        <div className="text-container" onClick={() => inputRef.current?.focus()}>
 
-            {/* DIFFICULTY */}
+            {/* 🎯 DIFFICULTY */}
             <div className="controls">
                 <button
                     className={difficulty === "easy" ? "active" : ""}
@@ -129,12 +175,13 @@ const TypingBox = ({ setWpm, setAccuracy, addResult, user }) => {
 
             <div className="timer">Time: {time}s</div>
 
-            <div className="text-display">
-                {renderText()}
-            </div>
+            <div className="text-display">{renderText()}</div>
+
+            {/* 🔁 BUTTON */}
             <button className="restart" onClick={restartTest}>
                 Restart
             </button>
+
             <textarea
                 ref={inputRef}
                 value={input}
